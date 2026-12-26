@@ -7,8 +7,9 @@ from pathlib import Path
 
 FLIX='plugin.video.mdm.flix';LINK='script.mdm.link';CORE='script.mdm.core';COCO='script.module.cocoscrapers'
 SUBS='service.subtitles.mdm.subs'
+YOUTUBE='plugin.video.youtube'
 ADDONS={CORE:'MDM Core',FLIX:'MDM Flix',LINK:'MDM Link','script.mdm.conf':'MDM Conf','skin.mdm.skin':'MDM Skin',
-        'repository.mdm.repo':'MDM Repo','repository.mdm.repo.dev':'MDM Repo (Development)',COCO:'CocoScrapers',SUBS:'MDM Subs'}
+        'repository.mdm.repo':'MDM Repo','repository.mdm.repo.dev':'MDM Repo (Development)',COCO:'CocoScrapers',SUBS:'MDM Subs',YOUTUBE:'YouTube (MDM Patched)'}
 
 def addon(identifier):
     if identifier not in ADDONS:return None
@@ -84,6 +85,12 @@ def snapshot():
     if provider not in ('Auto','CocoScrapers','MDM Link'):provider='unknown'
     for identifier in (CORE,FLIX):
         if records[identifier]['state']!='enabled':issues.append((f"{ADDONS[identifier]}: {records[identifier]['state']}. Install/enable it in Kodi Add-ons.",'addons'))
+    if records[YOUTUBE]['state']!='enabled':
+        issues.append(('Trailer playback: install or enable the tested YouTube build.','trailers'))
+    try:trailer_status=xbmc.getInfoLabel('Window(home).Property(mdm_trailer_status)')
+    except Exception:trailer_status=''
+    if records[YOUTUBE]['state']=='enabled' and trailer_status in ('unverified','setup'):
+        issues.append(('Trailer playback: open the trailer setup check.','trailers'))
     token=credential_present(FLIX,'tmdb_token');key=credential_present(FLIX,'tmdb_api_key')
     tmdb='configured' if token or key else 'unknown' if token is None or key is None else 'needs credentials'
     if tmdb!='configured' and bundled_catalogue():

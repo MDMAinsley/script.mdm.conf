@@ -19,6 +19,10 @@ def dispatch(action,data):
             return False
         xbmc.executebuiltin('RunScript(special://skin/default.py,choose)')
         return True
+    if action=='trailers':
+        if not need(data,status.FLIX):return False
+        xbmc.executebuiltin('RunPlugin(plugin://plugin.video.mdm.flix/?action=trailer_setup)')
+        return True
     if action=='connections':
         from . import connections
         return connections.run()
@@ -68,7 +72,7 @@ def setup_device():
         data=status.snapshot()
         entries=[('Review setup checks','guide'),('Choose this device’s profile','profiles'),
                  ('Check DNS and provider connection','network'),('Set up cloud storage','storage'),
-                 ('Open MDM Flix','flix'),('Choose Home mode','home_mode'),('Back','back')]
+                 ('Set up trailer playback','trailers'),('Open MDM Flix','flix'),('Choose Home mode','home_mode'),('Back','back')]
         choice=xbmcgui.Dialog().select('MDM Conf - Set up this device',[label for label,_ in entries])
         if type(choice) is not int or not 0<=choice<len(entries) or entries[choice][1]=='back':
             return False
@@ -103,7 +107,7 @@ def tools():
     while not monitor.abortRequested():
         try:
             data=status.snapshot()
-            entries=[('Setup status','status'),('Guided setup','guide'),('Flix / TMDB settings','flix_settings'),
+            entries=[('Setup status','status'),('Guided setup','guide'),('Trailer playback / YouTube','trailers'),('Flix / TMDB settings','flix_settings'),
                      ('Provider / source mode settings','provider_settings'),('AllDebrid account tools','account_tools'),
                      ('Open MDM Flix','flix'),('Manage installed addons','addons'),('Device information','device'),('Refresh status','refresh'),
                      ('Build backups / cloud / restore','builds'),('Storage settings','storage'),('Device profiles / quality limits','profiles'),('Connection / file-size preferences','connections'),
